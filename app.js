@@ -1138,6 +1138,7 @@ function openPreview(song) {
   $("#mEditKey").value = song.key || "";
   $("#mEditAddPages").value = "";
   $("#mEditSong")?.classList.toggle("hidden", !canEditSong(song));
+  $("#mDeleteSong")?.classList.toggle("hidden", !(state.myRole === "admin" && isRemoteSongId(song.id)));
 
   const img = $("#mImg");
   const pdfWrap = $("#mPdfMainWrap");
@@ -3164,6 +3165,23 @@ function bindPreviewControls() {
       const user = await requireLoggedInAction("악보 수정은 로그인 후 사용할 수 있습니다.");
       if (!user) return;
       enterPreviewEditMode();
+    }
+  });
+  $("#mDeleteSong")?.addEventListener("click", async () => {
+    const song = previewSong;
+    if (!song || state.myRole !== "admin" || !isRemoteSongId(song.id)) return;
+    if (!confirm(`'${song.title}' 악보를 삭제할까요? 되돌릴 수 없어요.`)) return;
+    const btn = $("#mDeleteSong");
+    btn.disabled = true;
+    try {
+      const client = window.SB.getClient();
+      const { data, error } = await client.from(SB_SONGS_TABLE).delete().eq("id", song.id).select("id");
+      if (error || !data?.length) throw error || new Error("삭제된 행 없음");
+      location.replace("./index.html");
+    } catch (err) {
+      console.error(err);
+      alert("삭제하지 못했어요. 관리자 권한을 확인해 주세요.");
+      btn.disabled = false;
     }
   });
   $("#mEditCancel").addEventListener("click", () => {

@@ -727,6 +727,8 @@ td.col-key{ color: var(--label); font-weight: 600; font-variant-numeric: tabular
 }
 /* 기존 styles.css의 id 규칙(색, 데스크탑 #mDownload 숨김) 무력화 */
 .song-page #mEditSong{ background: transparent; border: 0; color: var(--label); }
+.song-page #mDeleteSong{ background: transparent; border: 0; color: #d70015; }
+.song-page #mDeleteSong.hidden{ display: none; }
 
 /* 공유/저장 팝오버 메뉴 — 누른 버튼에서 위로 솟아오름 */
 .action-menu{ position: relative; display: flex; }
